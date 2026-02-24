@@ -1,0 +1,11 @@
+{
+    "name": "ma-bibliotheque/app",
+    "description": "Application de gestion de bibliothèque",
+    "require": {
+        "phpmailer/phpmailer": "^6.8"
+    },
+    "scripts": {
+        "lint": "php -l $(git ls-files '*.php' | tr '\n' ' ')",
+        "cs": "phpcs --standard=PSR12 --extensions=php src/"
+    }
+}

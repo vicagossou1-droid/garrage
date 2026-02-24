@@ -1,0 +1,187 @@
+📚 MA BIBLIOTHÈQUE - GUIDE DE STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+📁 ORGANISATION DU PROJET
+
+ma_bibliotheque/
+│
+├── 📄 INDEX
+│   ├── index.php                # Page d'accueil + catalogue complet
+│   ├── livre.php                # Détail d'un livre + avis
+│   ├── search.php               # Moteur de recherche (suggestions + recherche)
+│
+├── 👥 UTILISATEURS
+│   ├── emprunter.php            # Emprunter un livre
+│   ├── reserver.php             # Réserver un livre
+│   ├── annuler_reservation.php  # Annuler une réservation
+│   ├── mes_emprunts.php         # Mes emprunts + réservations validées
+│   ├── mes_reservations.php     # Mes réservations en attente
+│   └── mes_frais.php            # Suivi des frais (FCFA)
+│
+├── 🔐 AUTHENTIFICATION
+│   └── auth/
+│       ├── login.php            # Connexion utilisateur
+│       ├── register.php         # Inscription utilisateur
+│       └── logout.php           # Déconnexion
+│
+├── 👨‍💼 ADMINISTRATION
+│   └── admin/
+│       ├── index.php            # Tableau de bord (emprunts + réservations)
+│       ├── annuler.php          # Annuler les réservations
+│       ├── modifier_retour.php  # Modifier les dates d'échéance
+│       │
+│       ├── livres/
+│       │   ├── index.php        # Liste des livres
+│       │   ├── ajouter.php      # Ajouter un livre
+│       │   ├── modifier.php     # Modifier les détails d'un livre
+│       │   ├── supprimer.php    # Supprimer un livre
+│       │   ├── augmenter.php    # Augmenter exemplaires disponibles
+│       │   └── diminuer.php     # Diminuer exemplaires disponibles
+│       │
+│       ├── utilisateurs/
+│       │   ├── index.php        # Liste des utilisateurs
+│       │   ├── ajouter.php      # Créer un utilisateur
+│       │   ├── modifier.php     # Modifier un utilisateur
+│       │   └── supprimer.php    # Supprimer un utilisateur
+│       │
+│       └── frais/
+│           └── index.php        # Gestion des frais de retard
+│
+├── 📞 API
+│   └── api/
+│       └── reserver.php         # Endpoint JSON pour réservations
+│
+├── ⚙️ CONFIGURATION
+│   └── config/
+│       └── db.php               # Paramètres de connexion BD + constantes
+│
+├── 🔧 COMPOSANTS
+│   └── includes/
+│       ├── auth.php             # Authentification + fonctions sessions
+│       ├── header.php           # En-tête (navigation + styles)
+│       └── footer.php           # Pied de page
+│
+├── 🎨 RESSOURCES
+│   └── public/
+│       ├── css/
+│       │   └── style.css        # Feuille de styles complète
+│       ├── js/
+│       │   └── main.js          # Scripts JavaScript
+│       └── images/
+│           ├── covers/          # Couvertures de livres (URLs)
+│           └── logo/            # Logo Ma Bibliothèque
+│
+└── 📖 DOCUMENTATION
+    ├── README.md                # Guide utilisateur (humanisé)
+    └── CLEANUP_REPORT.txt       # Rapport de nettoyage
+
+═══════════════════════════════════════════════════════════════
+
+🗄️ STRUCTURE DE BASE DE DONNÉES
+
+Tables principales :
+   • utilisateurs      → Comptes utilisateurs (prénom, nom, email, téléphone, rôle)
+   • livres            → Catalogue (titre, auteur_id, catégorie_id, url_image, exemplaires)
+   • auteurs           → Auteurs de livres (prénom, nom, biographie)
+   • categories        → Catégories (nom)
+   • emprunts          → Emprunts (utilisateur_id, livre_id, date_emprunt, date_échéance, statut)
+   • reservations      → Réservations (utilisateur_id, livre_id, date_réservation, statut)
+   • frais             → Frais de retard (emprunt_id, montant, raison, est_payé, FCFA)
+   • avis              → Avis sur livres (utilisateur_id, livre_id, note, commentaire, date_création)
+
+═══════════════════════════════════════════════════════════════
+
+🔄 FLUX UTILISATEUR PRINCIPAL
+
+1. SANS COMPTE
+   index.php → livre.php → search.php → (redirection vers login)
+
+2. AVEC COMPTE (Utilisateur)
+   index.php → livre.php → emprunter.php OU reserver.php
+              → mes_emprunts.php → annuler_reservation.php
+              → mes_frais.php (consultation)
+
+3. AVEC COMPTE (Admin)
+   admin/index.php → (gestion livres/utilisateurs/frais/retours)
+
+═══════════════════════════════════════════════════════════════
+
+💡 RÈGLES MÉTIER
+
+✓ Emprunt :
+   • Durée : 10 jours
+   • Condition : exemplaires disponibles > 0
+   • Limite : 1 seul exemplaire du même livre par utilisateur
+
+✓ Réservation :
+   • Seul sur les livres indisponibles (exemplaires_disponibles = 0)
+   • Statut : en_attente → disponible → validée ou annulée
+   • Limite : 1 réservation active par livre par utilisateur
+
+✓ Frais :
+   • Devise : FCFA (Togo)
+   • Automatique après date d'échéance de l'emprunt
+   • Statut : Payé / Non payé
+
+✓ Droits d'accès :
+   • Admin (role_id = 1) : accès complet à /admin/*
+   • Utilisateur (role_id = 2) : pages personnelles uniquement
+
+═══════════════════════════════════════════════════════════════
+
+🔒 SÉCURITÉ IMPLÉMENTÉE
+
+✅ Prepared Statements      (injection SQL prévenue)
+✅ Hash bcrypt              (mots de passe sécurisés)
+✅ Session management       (authentification)
+✅ XSS protection           (échappement des données)
+✅ CSRF tokens              (formulaires sécurisés)
+✅ Transactions SQL         (intégrité des opérations)
+✅ Validation côté serveur  (données pré/post)
+✅ Contrôle d'accès         (rôles et permissions)
+
+═══════════════════════════════════════════════════════════════
+
+📱 INTERFACE UTILISATEUR
+
+Pages publiques :
+   • Catalogue (avec recherche)
+   • Détail de livre (+ avis)
+
+Pages utilisateur (authentifiées) :
+   • Mes emprunts et réservations
+   • Mes frais
+   • Emprunt/Réservation/Annulation
+
+Pages admin (authentifiées + rôle=1) :
+   • Tableau de bord (statistiques)
+   • Gestion livres (CRUD + stock)
+   • Gestion utilisateurs (CRUD)
+   • Gestion frais (diagnostique et correction)
+   • Modification retours (dates d'échéance)
+
+═══════════════════════════════════════════════════════════════
+
+✨ PROJET HUMANISÉ ET NETTOYÉ
+
+Tous les messages sont :
+   ✓ En français correct
+   ✓ Naturels et conviviaux
+   ✓ Contextuels (titres, noms, dates)
+   ✓ Accords et accents parfaits
+   ✓ Actions explicites et claires
+
+═══════════════════════════════════════════════════════════════
+
+🚀 DÉMARRAGE
+
+1. Accédez à http://localhost/ma_bibliotheque
+2. Inscrivez-vous ou connectez-vous
+3. Explorez le catalogue
+4. Empruntez ou réservez des livres
+5. Consultez vos emprunts et frais
+
+Pour l'administration :
+   → http://localhost/ma_bibliotheque/admin
+
+═══════════════════════════════════════════════════════════════
